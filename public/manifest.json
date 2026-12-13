@@ -1,0 +1,9 @@
+{
+  "name": "早押しクイズ体験ブース",
+  "short_name": "早押しクイズ",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#060a16",
+  "theme_color": "#060a16"
+}

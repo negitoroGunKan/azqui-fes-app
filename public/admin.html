@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>展示管理アプリ | 早押しクイズ体験ブース</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #0f172a;
+      color: #fff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-bar {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0 26px;
+      display: flex;
+      gap: 8px;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 15px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+    .nav-tab.active {
+      color: #1d4ed8;
+      border-bottom-color: #2563eb;
+    }
+    main {
+      max-width: 1040px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .card-secret {
+      border: 2px solid #dc2626;
+      background: #fffafa;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      color: #0f172a;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-save { background: #10b981; color: #fff; }
+    .btn-save:hover { background: #059669; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-subtle { background: #e2e8f0; color: #334155; }
+    .btn-subtle:hover { background: #cbd5e1; }
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+
+    /* Status & iPad Setup */
+    .url-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      margin-bottom: 10px;
+    }
+    .url-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a8a;
+      user-select: all;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .mini-stat {
+      padding: 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      text-align: center;
+    }
+    .mini-stat-label { font-size: 14px; font-weight: 700; color: #475569; }
+    .mini-stat-val { font-size: 32px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      color: #334155;
+      font-size: 15px;
+    }
+    .steps-list li { margin-bottom: 8px; }
+
+    /* Question Editor */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .mode-tab-btn {
+      padding: 13px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .mode-tab-btn.active[data-mode="beginner"] { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .mode-tab-btn.active[data-mode="student"]  { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .mode-tab-btn.active[data-mode="normal"]   { background: #eff6ff; border-color: #3b82f6; color: #1e40af; }
+    .mode-tab-btn.active[data-mode="hardcore"] { background: #18181b; border-color: #dc2626; color: #fca5a5; }
+    .q-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .badge-secret {
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .char-count { font-size: 13px; color: #64748b; font-weight: 600; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+    .hint { font-weight: 400; color: #94a3b8; margin-left: 6px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #fff;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    textarea { resize: vertical; min-height: 74px; }
+
+    /* Visitor Data Table */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar select { width: auto; min-width: 160px; padding: 8px 12px; font-size: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 10px;
+      background: #f8fafc;
+      color: #475569;
+      border-bottom: 1.5px solid #e2e8f0;
+      font-weight: 700;
+    }
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-beginner { background: #d1fae5; color: #065f46; }
+    .pill-student  { background: #fef3c7; color: #92400e; }
+    .pill-normal   { background: #dbeafe; color: #1e40af; }
+    .pill-hardcore { background: #18181b; color: #fca5a5; }
+    .detail-chip {
+      display: inline-block;
+      margin: 2px 4px 2px 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .detail-chip.correct { background: #fee2e2; color: #b91c1c; }
+    .detail-chip.wrong   { background: #dbeafe; color: #1d4ed8; }
+    .detail-chip.through { background: #e2e8f0; color: #475569; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: #64748b;
+      font-size: 15px;
+    }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 99;
+      background: #065f46;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>早押しクイズ 展示管理アプリ</h1>
+    <div class="header-actions">
+      <a class="btn btn-dark" href="/" target="_blank">クイズ画面を開く</a>
+      <button id="btn-save-global" class="btn btn-save" type="button">問題の変更を保存</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <button class="nav-tab active" data-tab="setup" type="button">iPad接続・稼働状況</button>
+    <button class="nav-tab" data-tab="questions" type="button">問題調整（全16問）</button>
+    <button class="nav-tab" data-tab="visitors" type="button">来場者データ管理（リセット・個別削除）</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: iPad接続・稼働状況 -->
+    <section id="tab-setup" class="tab-panel active">
+      <div class="card">
+        <h2>公開URL（別々のWi-Fi・4G/5GのiPadからもアクセス可能）</h2>
+        <div id="public-url-container">読み込み中...</div>
+      </div>
+
+      <div class="card">
+        <h2>同じWi-Fi内のiPad用URL（ローカル接続）</h2>
+        <div id="lan-urls-container">読み込み中...</div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar" style="margin-bottom:12px;">
+          <h2 style="margin:0;">現在の挑戦者数（モード別）</h2>
+          <button id="btn-refresh-status" class="btn btn-subtle btn-sm" type="button">最新に更新</button>
+        </div>
+        <div id="status-stat-grid" class="stat-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>本番 iPad セットアップ手順</h2>
+        <ol class="steps-list">
+          <li>このPCと展示用iPadを<strong>同じWi-Fi</strong>（またはスマホのテザリング等）につなぐ。</li>
+          <li>初回のみ、フォルダ内の <strong><code>setup_ipad_firewall.bat</code></strong> を右クリック →「管理者として実行」してポート3000を許可する。</li>
+          <li>iPadの <strong>Safari</strong> で上のURLを開く。</li>
+          <li>Safari右上の <strong>共有ボタン →「ホーム画面に追加」</strong> を押し、ホーム画面のアイコンから起動するとアドレスバー無しのフルスクリーン展示アプリとして動作します。</li>
+          <li>iPadの「設定 → 画面表示と明るさ → 自動ロック」を <strong>「なし」</strong> にしておくと展示中にスリープしません。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TAB 2: 問題調整 -->
+    <section id="tab-questions" class="tab-panel">
+      <div class="card">
+        <h2>タイトル画面の表示</h2>
+        <div class="row-2">
+          <div class="field">
+            <label for="eventTitle">イベント名・タイトル</label>
+            <input id="eventTitle" type="text" />
+          </div>
+          <div class="field">
+            <label for="eventSubtitle">サブタイトル</label>
+            <input id="eventSubtitle" type="text" />
+          </div>
+        </div>
+      </div>
+
+      <div id="mode-tabs" class="mode-tabs"></div>
+      <div id="questions-container"></div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="btn-save-bottom" class="btn btn-save" type="button">すべての問題変更を保存する</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: 来場者データ管理 -->
+    <section id="tab-visitors" class="tab-panel">
+      <div class="card">
+        <h2>一括リセット・テストデータ</h2>
+        <div class="toolbar-group">
+          <button id="btn-reset-all-empty" class="btn btn-danger" type="button">全モードの来場者データを0件にリセット（本番開始用）</button>
+          <button id="btn-reset-mode-empty" class="btn btn-subtle" type="button">選択中のモードだけ0件にリセット</button>
+          <button id="btn-reset-seed" class="btn btn-primary" type="button">テスト用ダミー60人分を生成</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <h2 style="margin:0;">来場者データ一覧（特定データの個別削除）</h2>
+            <select id="visitor-mode-filter">
+              <option value="all">すべてのモード</option>
+              <option value="beginner">初心者</option>
+              <option value="student">受験生</option>
+              <option value="normal">ふつう</option>
+              <option value="hardcore">ガチ</option>
+            </select>
+          </div>
+          <button id="btn-refresh-visitors" class="btn btn-subtle btn-sm" type="button">一覧を更新</button>
+        </div>
+        <div id="visitors-table-wrap">読み込み中...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">保存しました！</div>
+
+  <script>
+    let configData = null;
+    let activeModeIdx = 0;
+
+    const elToast = document.getElementById('toast');
+    const elTitle = document.getElementById('eventTitle');
+    const elSubtitle = document.getElementById('eventSubtitle');
+    const elModeTabs = document.getElementById('mode-tabs');
+    const elQuestionsContainer = document.getElementById('questions-container');
+    const elFilter = document.getElementById('visitor-mode-filter');
+
+    function showToast(msg, isError = false) {
+      elToast.textContent = msg;
+      elToast.classList.toggle('error', isError);
+      elToast.classList.add('show');
+      setTimeout(() => elToast.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    /* Main navigation tabs */
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+        if (target === 'setup') loadStatus();
+        if (target === 'visitors') loadSessions();
+      });
+    });
+
+    /* TAB 1: Status & Public / LAN URLs */
+    async function loadStatus() {
+      const res = await fetch('/api/admin/status', { cache: 'no-store' });
+      const data = await res.json();
+
+      const pubWrap = document.getElementById('public-url-container');
+      if (data.publicUrl) {
+        pubWrap.innerHTML = `
+          <div class="url-box" style="background:#ecfdf5;border-color:#34d399;">
+            <span class="url-text" style="color:#065f46;">${escapeHtml(data.publicUrl)}</span>
+            <button class="btn btn-save btn-sm" type="button" data-copy="${escapeHtml(data.publicUrl)}">公開URLをコピー</button>
+          </div>
+        `;
+      } else {
+        pubWrap.innerHTML = `
+          <div style="color:#64748b;font-size:14px;">
+            まだ公開URLは発行されていません。フォルダ内の <strong><code>start_public.bat</code></strong> をダブルクリックすると自動で発行されます。
+          </div>
+        `;
+      }
+
+      const urls = (data.lanUrls && data.lanUrls.length > 0) ? data.lanUrls : [window.location.origin];
+      const urlWrap = document.getElementById('lan-urls-container');
+      urlWrap.innerHTML = urls.map(u => `
+        <div class="url-box">
+          <span class="url-text">${escapeHtml(u)}</span>
+          <button class="btn btn-primary btn-sm" type="button" data-copy="${escapeHtml(u)}">URLをコピー</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-copy]').forEach(b => {
+        b.addEventListener('click', () => {
+          navigator.clipboard?.writeText(b.dataset.copy);
+          showToast('URLをコピーしました');
+        });
+      });
+
+      const grid = document.getElementById('status-stat-grid');
+      grid.innerHTML = (data.modes || []).map(m => `
+        <div class="mini-stat">
+          <div class="mini-stat-label">${escapeHtml(m.name)}</div>
+          <div class="mini-stat-val">${m.players}<span style="font-size:15px;font-weight:600;margin-left:3px;">人</span></div>
+        </div>
+      `).join('');
+    }
+
+    /* TAB 2: Question Editor */
+    function renderModeTabs() {
+      elModeTabs.innerHTML = '';
+      configData.modes.forEach((m, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mode-tab-btn' + (idx === activeModeIdx ? ' active' : '');
+        btn.dataset.mode = m.id;
+        btn.textContent = `${m.name}（4問）`;
+        btn.addEventListener('click', () => {
+          activeModeIdx = idx;
+          renderModeTabs();
+          renderModeQuestions();
+        });
+        elModeTabs.appendChild(btn);
+      });
+    }
+
+    function createQuestionCard(qObj, label, isSecret) {
+      const card = document.createElement('div');
+      card.className = 'card' + (isSecret ? ' card-secret' : '');
+      const charLen = Array.from(qObj.text || '').length;
+
+      card.innerHTML = `
+        <div class="q-title">
+          <span>${escapeHtml(label)}${isSecret ? '<span class="badge-secret">隠し問題</span>' : ''}</span>
+          <span class="char-count">${charLen} 文字（約 ${(charLen * 0.1).toFixed(1)} 秒）</span>
+        </div>
+        <div class="field">
+          <label>問題文</label>
+          <textarea data-field="text">${escapeHtml(qObj.text)}</textarea>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>表示用の解答<span class="hint">例：寿司</span></label>
+            <input type="text" data-field="answerDisplay" value="${escapeHtml(qObj.answerDisplay)}" />
+          </div>
+          <div class="field">
+            <label>4択入力用の文字列（1文字ずつ）<span class="hint">例：すし</span></label>
+            <input type="text" data-field="answerInput" value="${escapeHtml(qObj.answerInput)}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>ダミー候補の文字<span class="hint">空欄で自動生成</span></label>
+          <input type="text" data-field="choicesPool" value="${escapeHtml(qObj.choicesPool)}" />
+        </div>
+        <div class="field">
+          <label>解説</label>
+          <textarea data-field="explanation">${escapeHtml(qObj.explanation)}</textarea>
+        </div>
+      `;
+
+      const countEl = card.querySelector('.char-count');
+      card.querySelectorAll('[data-field]').forEach(input => {
+        input.addEventListener('input', () => {
+          const f = input.dataset.field;
+          qObj[f] = input.value;
+          if (f === 'text') {
+            const len = Array.from(input.value).length;
+            countEl.textContent = `${len} 文字（約 ${(len * 0.1).toFixed(1)} 秒）`;
+          }
+        });
+      });
+
+      return card;
+    }
+
+    function renderModeQuestions() {
+      const mode = configData.modes[activeModeIdx];
+      elQuestionsContainer.innerHTML = '';
+
+      const descCard = document.createElement('div');
+      descCard.className = 'card';
+      descCard.innerHTML = `
+        <div class="field">
+          <label>${escapeHtml(mode.name)}モードの説明文（タイトル画面に表示）</label>
+          <input type="text" value="${escapeHtml(mode.description)}" />
+        </div>
+      `;
+      descCard.querySelector('input').addEventListener('input', e => {
+        mode.description = e.target.value;
+      });
+      elQuestionsContainer.appendChild(descCard);
+
+      mode.questions.forEach((q, idx) => {
+        elQuestionsContainer.appendChild(createQuestionCard(q, `${mode.name}・第${idx + 1}問`, false));
+      });
+
+      if (!mode.secretQuestion) {
+        mode.secretQuestion = {
+          id: `${mode.id}_q4_secret`,
+          text: '',
+          answerDisplay: '',
+          answerInput: '',
+          choicesPool: '',
+          explanation: ''
+        };
+      }
+      elQuestionsContainer.appendChild(createQuestionCard(mode.secretQuestion, `${mode.name}・第4問`, true));
+    }
+
+    async function loadQuestions() {
+      const res = await fetch('/api/admin/questions', { cache: 'no-store' });
+      configData = await res.json();
+      elTitle.value = configData.eventTitle || '';
+      elSubtitle.value = configData.eventSubtitle || '';
+      renderModeTabs();
+      renderModeQuestions();
+    }
+
+    async function saveQuestions() {
+      configData.eventTitle = elTitle.value;
+      configData.eventSubtitle = elSubtitle.value;
+
+      for (const m of configData.modes) {
+        const all = [...m.questions, ...(m.secretQuestion ? [m.secretQuestion] : [])];
+        for (let i = 0; i < all.length; i++) {
+          if (!all[i].text.trim() || !all[i].answerInput.trim()) {
+            showToast(`${m.name} 第${i + 1}問の「問題文」と「4択入力用の文字列」を入力してください`, true);
+            return;
+          }
+        }
+      }
+
+      const res = await fetch('/api/admin/questions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(configData)
+      });
+      if (!res.ok) {
+        showToast('保存に失敗しました', true);
+        return;
+      }
+      showToast('問題の変更を保存しました！');
+    }
+
+    /* TAB 3: Visitors & Single Delete */
+    async function loadSessions() {
+      const modeId = elFilter.value;
+      const res = await fetch(`/api/admin/sessions?modeId=${encodeURIComponent(modeId)}`, { cache: 'no-store' });
+      const data = await res.json();
+      const wrap = document.getElementById('visitors-table-wrap');
+
+      if (!data.sessions || data.sessions.length === 0) {
+        wrap.innerHTML = '<div class="empty-state">現在、該当する来場者データはありません（0件）</div>';
+        return;
+      }
+
+      const rowsHtml = data.sessions.map(s => {
+        const chips = (s.details || []).map((d, idx) => {
+          const sym = d.status === 'correct' ? '○' : d.status === 'wrong' ? '×' : '－';
+          const pos = d.status === 'through' ? 'スルー' : `${d.buzzCharIndex}文字`;
+          return `<span class="detail-chip ${d.status}">Q${idx + 1}${sym} ${pos}</span>`;
+        }).join('');
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(formatTime(s.timestamp))}</td>
+            <td><span class="pill pill-${escapeHtml(s.modeId)}">${escapeHtml(s.modeName)}</span></td>
+            <td style="white-space:nowrap;font-weight:700;">${s.correctCount} / ${s.totalQuestions}問</td>
+            <td style="white-space:nowrap;">${s.totalScore}</td>
+            <td>${chips}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-danger btn-sm" type="button" data-del-mode="${escapeHtml(s.modeId)}" data-del-id="${escapeHtml(s.id)}">削除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>日時</th>
+              <th>モード</th>
+              <th>正解数</th>
+              <th>スコア</th>
+              <th>各問の内訳</th>
+              <th style="text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      wrap.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('この来場者データ1件を削除しますか？（正解率や棒グラフからも取り除かれます）')) return;
+          const mId = btn.dataset.delMode;
+          const sId = btn.dataset.delId;
+          const r = await fetch(`/api/admin/sessions/${encodeURIComponent(mId)}/${encodeURIComponent(sId)}`, {
+            method: 'DELETE'
+          });
+          if (r.ok) {
+            showToast('1件のデータを削除しました');
+            loadSessions();
+            loadStatus();
+          } else {
+            showToast('削除に失敗しました', true);
+          }
+        });
+      });
+    }
+
+    async function runReset(payload, confirmMsg, doneMsg) {
+      if (!confirm(confirmMsg)) return;
+      const r = await fetch('/api/admin/reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (r.ok) {
+        showToast(doneMsg);
+        loadSessions();
+        loadStatus();
+      } else {
+        showToast('リセットに失敗しました', true);
+      }
+    }
+
+    document.getElementById('btn-save-global').addEventListener('click', saveQuestions);
+    document.getElementById('btn-save-bottom').addEventListener('click', saveQuestions);
+    document.getElementById('btn-refresh-status').addEventListener('click', loadStatus);
+    document.getElementById('btn-refresh-visitors').addEventListener('click', loadSessions);
+    elFilter.addEventListener('change', loadSessions);
+
+    document.getElementById('btn-reset-all-empty').addEventListener('click', () => {
+      runReset({ mode: 'empty' }, '全モードの来場者データを0件にリセットしますか？', '全データを0件にリセットしました');
+    });
+
+    document.getElementById('btn-reset-mode-empty').addEventListener('click', () => {
+      const m = elFilter.value;
+      if (m === 'all') {
+        showToast('下のプルダウンでリセットしたいモードを1つ選んでください', true);
+        return;
+      }
+      const label = elFilter.options[elFilter.selectedIndex].text;
+      runReset(
+        { mode: 'empty_mode', modeId: m },
+        `「${label}」の来場者データだけを0件にリセットしますか？`,
+        `「${label}」のデータを0件にリセットしました`
+      );
+    });
+
+    document.getElementById('btn-reset-seed').addEventListener('click', () => {
+      runReset({ mode: 'seed', count: 60 }, '各モード60人分のテスト用ダミーデータを生成しますか？（既存データは上書きされます）', 'ダミーデータを生成しました');
+    });
+
+    /* Initialize */
+    loadStatus();
+    loadQuestions();
+  </script>
+</body>
+</html>

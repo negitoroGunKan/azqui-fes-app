@@ -1,0 +1,166 @@
+{
+  "eventTitle": "早押し3問勝負！",
+  "eventSubtitle": "AZ - QUIZ",
+  "modes": [
+    {
+      "id": "beginner",
+      "name": "初心者",
+      "english": "BEGINNER",
+      "description": "未経験者はまずこちら！",
+      "questions": [
+        {
+          "id": "beginner_q1",
+          "text": "Q.外食チェーン店で、はま、がってん、かっぱ、くらの後に共通して付く漢字2文字は何？",
+          "answerDisplay": "寿司",
+          "answerInput": "すし",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": ""
+        },
+        {
+          "id": "beginner_q2",
+          "text": "一般に「ガラガラ」と「ブクブク」の2種類がよく知られる、口の中に水を含んで行う口や喉の洗浄行為をなんというでしょう？",
+          "answerDisplay": "うがい",
+          "answerInput": "うがい",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "ガラガラうがいは喉を洗い、ブクブクうがいは口を洗います。"
+        },
+        {
+          "id": "beginner_q3",
+          "text": "「バ向む」「バおわ」「バ先」などというときの「バ」とは何という言葉の略でしょう？",
+          "answerDisplay": "バイト",
+          "answerInput": "バイト",
+          "choicesPool": "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨワン",
+          "explanation": "「バ向」は「バイト向かう」、「バおわ」は「バイトが終わった」、「バ先」は「バイト先」という意味の若者言葉です。"
+        }
+      ],
+      "secretQuestion": {
+        "id": "beginner_q4_secret",
+        "text": "「白い光の中に　山なみは萌えて」という歌い出しで始まる、埼玉県の中学校教員によって作られた合唱の定番曲はなんでしょう？",
+        "answerDisplay": "旅立ちの日に",
+        "answerInput": "たびだちのひに",
+        "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+        "explanation": "びっくりされるかもしれません。『旅立ちの日に』が作られたのは1991年で、実は割と新しい曲です。"
+      }
+    },
+    {
+      "id": "student",
+      "name": "受験生",
+      "english": "STUDENT",
+      "description": "受験生知識でバトル！",
+      "questions": [
+        {
+          "id": "student_q1",
+          "text": "享保の大飢饉をきっかけに、サツマイモの栽培を関東などに広めたことで「甘藷先生」と呼ばれる江戸時代の人物は？",
+          "answerDisplay": "青木昆陽",
+          "answerInput": "あおきこんよう",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "幕府の書物奉行を務め、8代将軍吉宗の命でオランダ語・蘭学の研究にも取り組みました。"
+        },
+        {
+          "id": "student_q2",
+          "text": "水に溶けにくい酸素や水素、窒素などを集めることができる、水を満たした集気びんを逆さに立て気体を集める方法を「何置換法」という？",
+          "answerDisplay": "水上",
+          "answerInput": "すいじょう",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "他に比べて純度の高い気体を集めることができるのが特徴です。"
+        },
+        {
+          "id": "student_q3",
+          "text": "大化の改新につながるきっかけになった、645年に中大兄皇子と中臣鎌足らが蘇我入鹿を暗殺し、蘇我氏を滅ぼした政変をそれが起きた時の干支から「何の変」という？",
+          "answerDisplay": "乙巳の変",
+          "answerInput": "いっし",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "直近では2025年が「乙巳」でした。"
+        }
+      ],
+      "secretQuestion": {
+        "id": "student_q4_secret",
+        "text": "人間の心臓にある4つの部屋のうち、肺動脈へと血液を送り出すのはどこでしょう？",
+        "answerDisplay": "右心室",
+        "answerInput": "うしんしつ",
+        "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+        "explanation": "右心房→右心室 →肺動脈→ 肺 →肺静脈→ 左心房→左心室　のような流れです。"
+      }
+    },
+    {
+      "id": "normal",
+      "name": "ふつう",
+      "english": "NORMAL",
+      "description": "定番の早押しクイズ！",
+      "questions": [
+        {
+          "id": "normal_q1",
+          "text": "「きつい」「汚い」「危険」な仕事のことを、それぞれの単語のローマ字での頭文字から「何労働」というでしょう？",
+          "answerDisplay": "3K",
+          "answerInput": "3K",
+          "choicesPool": "123456QWERTYUIOPASDFGHJKLZXCVBNM",
+          "explanation": "海外では、Dirty(汚い), Dangerous(危険), Demeaning(品位を落とす)もしくはDemanding(きつい)から3Dとされます。"
+        },
+        {
+          "id": "normal_q2",
+          "text": "熊本大学では校章に、東京大学と大阪大学ではロゴマークに描かれている、秋に黄色い葉をつけることでおなじみの樹木はなんでしょう？",
+          "answerDisplay": "イチョウ",
+          "answerInput": "イチョウ",
+          "choicesPool": "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨワン",
+          "explanation": "京都と大阪府はどちらも「都道府県の木」がイチョウです。熊本は市の木がイチョウであるほか、熊本城が「銀杏城（ぎんなんじょう）」の別名を持つなど、それぞれ土地にゆかりのある植物です。"
+        },
+        {
+          "id": "normal_q3",
+          "text": "「うちわ」「どんぐり」「ふとん」を漢字で書いたときに共通する1文字は何でしょう？",
+          "answerDisplay": "団",
+          "answerInput": "団",
+          "choicesPool": "団扇吞丹",
+          "explanation": "それぞれ「団扇」「団栗」「布団」です。"
+        }
+      ],
+      "secretQuestion": {
+        "id": "normal_q4_secret",
+        "text": "ジグソーパズルの中でも、絵柄が一切入っていない真っ白なものを、その色合いから「何パズル」というでしょう？",
+        "answerDisplay": "ミルクパズル",
+        "answerInput": "ミルク",
+        "choicesPool": "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨワン",
+        "explanation": "漫画『宇宙兄弟』やゲーム『Ib』など、入り口が人によって全然違いそうな知識です。あなたのミルクパズルはどこから？"
+      }
+    },
+    {
+      "id": "hardcore",
+      "name": "ガチ",
+      "english": "HARDCORE",
+      "description": "上級者ガチ勢向け！",
+      "questions": [
+        {
+          "id": "hardcore_q1",
+          "text": "女流棋士時代は協会ウェブサイトの運営や、グッズの企画も手掛けていた、北尾まどかの考案した『どうぶつしょうぎ』をデザインしたのは誰でしょう？",
+          "answerDisplay": "藤田麻衣子",
+          "answerInput": "ふじたまいこ",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": ""
+        },
+        {
+          "id": "hardcore_q2",
+          "text": "ラーメンチェーンの一蘭が特許を取得し店内に設置している、両側が板で仕切られた特徴的なカウンター席を何というでしょう？",
+          "answerDisplay": "味集中カウンター",
+          "answerInput": "あじしゅうちゅう",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "1993年の那の川店開店当初に目の前の暖簾から始まり、1997年の博多店オープン時に隣席を仕切る形へと進化しました。"
+        },
+        {
+          "id": "hardcore_q3",
+          "text": "一般に「山田錦」や「雄町」などが知られている、日本酒造りを目的に作られたお米を何というでしょう？",
+          "answerDisplay": "酒造好適米",
+          "answerInput": "しゅぞうこうてきまい",
+          "choicesPool": "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやいゆえよわん",
+          "explanation": "心白があり、粒が大きく、たんぱく質や資質が少ないのが特徴です。"
+        }
+      ],
+      "secretQuestion": {
+        "id": "hardcore_q4_secret",
+        "text": "英語の形容詞で「最後の」は「last」、「最後から2番目の」は「penultimate」ですが、「最後から3番目の」はなんというでしょう？",
+        "answerDisplay": "antepenultimate",
+        "answerInput": "antepenultimate",
+        "choicesPool": "qwertyuiopasdfghjklzxcvbnm",
+        "explanation": "全問正解者を想定していない、幻の問題でした。"
+      }
+    }
+  ]
+}

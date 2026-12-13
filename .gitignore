@@ -1,0 +1,11 @@
+# Runtime & temporary files
+data/public_url.txt
+data/*.tmp
+
+# Large binary (can be re-downloaded automatically or via GitHub Releases)
+tools/cloudflared.exe
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+node_modules/

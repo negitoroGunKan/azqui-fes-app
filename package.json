@@ -1,0 +1,12 @@
+{
+  "name": "quiz-exhibition-app",
+  "version": "1.0.0",
+  "description": "iPad横向き展示用・1人用早押しクイズアプリ（複数台同期ローカルサーバー付き）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

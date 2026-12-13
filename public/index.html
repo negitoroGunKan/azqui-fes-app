@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="早押しクイズ" />
+  <title>早押しクイズ体験ブース</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Portrait Orientation Warning -->
+  <div id="portrait-warning" class="portrait-warning">
+    <div class="portrait-card">
+      <div class="portrait-icon">📱↻</div>
+      <h2>iPadを横向きにしてください</h2>
+      <p>この展示アプリは横向き画面（248.6 × 179.5）専用です</p>
+    </div>
+  </div>
+
+  <!-- Fixed-aspect-ratio Stage: 248.6 x 179.5 (logical 1243 x 897.5 = 2486 x 1795 @2x) -->
+  <div class="viewport-frame">
+    <main id="app" class="app-shell mode-normal">
+      <div class="stage-bg" aria-hidden="true">
+        <div class="stage-glow glow-1"></div>
+        <div class="stage-glow glow-2"></div>
+        <div class="stage-grid"></div>
+      </div>
+
+      <!-- ① TITLE / MODE SELECT SCREEN -->
+      <section id="screen-title" class="screen active">
+        <button id="admin-hotspot" class="admin-hotspot" type="button" aria-label="管理メニュー"></button>
+
+        <div class="title-content">
+          <div class="title-badge">1 PLAY / 3 QUESTIONS</div>
+          <h1 id="title-main" class="title-main">早押しクイズ体験ブース</h1>
+          <p id="title-sub" class="title-sub">SOLO BUZZER QUIZ EXHIBITION</p>
+
+          <div id="mode-grid" class="mode-grid" aria-label="モード選択"></div>
+
+          <div id="title-players" class="title-players">全モード合計挑戦者：-- 人</div>
+        </div>
+      </section>
+
+      <!-- ② QUESTION SCREEN -->
+      <section id="screen-question" class="screen">
+        <header class="q-header">
+          <div class="q-header-left">
+            <span id="q-mode-badge" class="mode-pill-badge">ふつう</span>
+            <span id="q-number-badge" class="q-number-badge">QUESTION 1 / 3</span>
+            <div id="q-dots" class="q-dots">
+              <span class="q-dot active"></span>
+              <span class="q-dot"></span>
+              <span class="q-dot"></span>
+            </div>
+          </div>
+          <div class="q-header-right">
+            <span id="q-char-counter" class="q-char-counter">0 文字目</span>
+          </div>
+        </header>
+
+        <div class="q-main">
+          <!-- 5-second countdown bar immediately above the question -->
+          <div id="countdown-area" class="countdown-area">
+            <div class="countdown-meta">
+              <span class="countdown-label">シンキングタイム</span>
+              <span id="countdown-seconds" class="countdown-seconds">5.0 秒</span>
+            </div>
+            <div class="countdown-track">
+              <div id="countdown-bar" class="countdown-bar"></div>
+            </div>
+          </div>
+
+          <!-- Question Text Panel -->
+          <div class="question-card">
+            <div id="q-intro-flash" class="q-intro-flash hidden">
+              <span id="q-intro-text">第1問</span>
+            </div>
+            <p id="question-text" class="question-text"></p>
+          </div>
+
+          <!-- Phase A: Buzzer Button -->
+          <div id="phase-buzzer" class="phase-panel phase-buzzer">
+            <button id="buzzer-btn" class="buzzer-btn" type="button">
+              <span class="buzzer-top-label">PUSH TO ANSWER</span>
+              <span class="buzzer-main-label">早押し！</span>
+            </button>
+          </div>
+
+          <!-- Phase B: 1-char 4-choice Input -->
+          <div id="phase-input" class="phase-panel phase-input hidden">
+            <div class="answer-slots-wrap">
+              <span class="answer-slots-label">解答入力</span>
+              <div id="answer-slots" class="answer-slots"></div>
+            </div>
+            <div id="choices-grid" class="choices-grid"></div>
+          </div>
+
+          <!-- Phase C: Answer & Smooth Explanation -->
+          <div id="phase-reveal" class="phase-panel phase-reveal hidden">
+            <div class="answer-reveal-row">
+              <span class="answer-tag">解答</span>
+              <span id="answer-display-text" class="answer-display-text"></span>
+            </div>
+            <div id="explanation-card" class="explanation-card">
+              <div class="explanation-inner">
+                <span class="explanation-tag">解説</span>
+                <p id="explanation-text" class="explanation-text"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="q-skip-btn" class="skip-btn hidden" type="button" aria-label="スキップ">
+          <span class="skip-text">SKIP</span>
+          <svg class="skip-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M5 5l8 7-8 7V5zm9 0l8 7-8 7V5z" fill="currentColor" />
+          </svg>
+        </button>
+
+        <div id="q-auto-bar-wrap" class="auto-bar-wrap hidden">
+          <div id="q-auto-bar" class="auto-bar"></div>
+        </div>
+
+        <!-- ○ / × Judge Overlay (not shown for Through) -->
+        <div id="judge-overlay" class="judge-overlay hidden" aria-hidden="true">
+          <div id="judge-symbol" class="judge-symbol"></div>
+          <div id="judge-label" class="judge-label"></div>
+        </div>
+      </section>
+
+      <!-- ③ PER-QUESTION RESULT SCREEN -->
+      <section id="screen-result" class="screen">
+        <header class="res-header">
+          <div class="res-header-left">
+            <span id="res-mode-badge" class="mode-pill-badge">ふつう</span>
+            <span id="res-q-badge" class="q-number-badge">QUESTION 1 RESULT</span>
+            <span id="res-status-badge" class="res-status-badge">正解！</span>
+          </div>
+          <div id="res-buzz-info" class="res-buzz-info"></div>
+        </header>
+
+        <div class="res-stats-row">
+          <div class="stat-card stat-card-rate">
+            <div class="stat-rate-top">
+              <div class="stat-label">来場者の正解率</div>
+              <div class="stat-value-row">
+                <span id="res-accuracy" class="stat-value">--.-</span>
+                <span class="stat-unit">%</span>
+              </div>
+            </div>
+            <div class="rate-bar-track" aria-label="正答・誤答・スルーの割合">
+              <div id="rate-seg-correct" class="rate-seg rate-seg-correct"></div>
+              <div id="rate-seg-wrong" class="rate-seg rate-seg-wrong"></div>
+              <div id="rate-seg-through" class="rate-seg rate-seg-through"></div>
+            </div>
+            <div id="rate-bar-caption" class="rate-bar-caption">
+              <span class="cap-item"><i class="swatch swatch-correct"></i>正解 <strong id="cap-correct">--%</strong></span>
+              <span class="cap-item"><i class="swatch swatch-wrong"></i>不正解 <strong id="cap-wrong">--%</strong></span>
+              <span class="cap-item"><i class="swatch swatch-through"></i>スルー <strong id="cap-through">--%</strong></span>
+            </div>
+          </div>
+          <div class="stat-card stat-card-rank">
+            <div class="stat-label">正解者カウント</div>
+            <div id="res-correct-message" class="stat-message">--</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2 class="chart-title">文字ごとの早押しポイント分布</h2>
+            <div id="chart-legend" class="chart-legend">
+              <span class="legend-item"><i class="swatch swatch-neutral"></i>押された人数</span>
+              <span class="legend-item legend-ratio"><i class="swatch swatch-correct"></i>正答（下）</span>
+              <span class="legend-item legend-ratio"><i class="swatch swatch-wrong"></i>誤答（上）</span>
+              <span class="legend-item legend-ratio"><i class="swatch swatch-through"></i>未回答</span>
+              <span class="legend-item"><i class="swatch swatch-you"></i>あなたの位置</span>
+            </div>
+          </div>
+          <div id="chart-container" class="chart-container"></div>
+        </div>
+
+        <button id="res-skip-btn" class="skip-btn hidden" type="button" aria-label="スキップ">
+          <span class="skip-text">SKIP</span>
+          <svg class="skip-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M5 5l8 7-8 7V5zm9 0l8 7-8 7V5z" fill="currentColor" />
+          </svg>
+        </button>
+
+        <div id="res-auto-bar-wrap" class="auto-bar-wrap hidden">
+          <div id="res-auto-bar" class="auto-bar"></div>
+        </div>
+      </section>
+
+      <!-- ⑤ FINAL RESULT SCREEN -->
+      <section id="screen-final" class="screen">
+        <header class="final-header">
+          <div class="final-title-group">
+            <div class="final-kicker-row">
+              <span id="final-mode-badge" class="mode-pill-badge">ふつう</span>
+              <span class="final-kicker">FINAL RESULT</span>
+            </div>
+            <h2 id="final-score-headline" class="final-score-headline">3問中 0問正解</h2>
+          </div>
+          <div id="final-pills" class="final-pills"></div>
+        </header>
+
+        <div class="final-grid">
+          <div class="final-table-card">
+            <h3 class="panel-heading">問題ごとの結果</h3>
+            <table class="final-table">
+              <thead>
+                <tr>
+                  <th class="col-q">問</th>
+                  <th class="col-text">問題文</th>
+                  <th class="col-buzz">押した位置</th>
+                  <th class="col-res">結果</th>
+                </tr>
+              </thead>
+              <tbody id="final-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="final-kpi-col">
+            <div class="kpi-card kpi-rank">
+              <div class="kpi-label">総合順位（モード内）</div>
+              <div class="kpi-rank-value">
+                <span class="kpi-rank-prefix">第</span>
+                <span id="final-rank-num" class="kpi-rank-num">--</span>
+                <span class="kpi-rank-suffix">位</span>
+              </div>
+              <div id="final-rank-total" class="kpi-sub">-- 人中</div>
+              <div id="final-score-formula" class="kpi-formula"></div>
+            </div>
+
+            <div class="kpi-row-2">
+              <div class="kpi-card">
+                <div class="kpi-label">来場者の平均点</div>
+                <div class="kpi-value">
+                  <span id="final-avg-score">--</span>
+                  <span class="kpi-unit">/ 3問</span>
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-label">早押し偏差値</div>
+                <div class="kpi-value">
+                  <span id="final-deviation">--</span>
+                </div>
+                <div class="kpi-sub">正解した問題の押した位置</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="final-auto-bar-wrap" class="auto-bar-wrap hidden">
+          <div id="final-auto-bar" class="auto-bar"></div>
+        </div>
+      </section>
+
+      <!-- ⑥ THANK YOU SCREEN -->
+      <section id="screen-thankyou" class="screen">
+        <div class="thankyou-content">
+          <div class="thankyou-rays" aria-hidden="true"></div>
+          <div class="thankyou-rays-secondary" aria-hidden="true"></div>
+          <div class="thankyou-flash" aria-hidden="true"></div>
+          <div class="thankyou-ring"></div>
+          <h2 class="thankyou-title">Thank you for playing!</h2>
+          <p class="thankyou-sub">ご参加ありがとうございました</p>
+          <p class="thankyou-hint">まもなくタイトル画面に戻ります...</p>
+        </div>
+      </section>
+
+      <!-- Hidden Admin Modal (5 rapid taps on top-left of Title Screen) -->
+      <div id="admin-modal" class="admin-modal hidden" role="dialog" aria-modal="true">
+        <div class="admin-dialog">
+          <div class="admin-header">
+            <h3>展示管理パネル</h3>
+            <button id="admin-close-btn" class="admin-close" type="button">✕</button>
+          </div>
+          <div class="admin-body">
+            <div class="admin-section">
+              <div class="admin-label">複数iPad接続用URL（同じWi-Fiからアクセス）</div>
+              <div id="admin-urls" class="admin-urls">読み込み中...</div>
+            </div>
+            <div class="admin-section">
+              <div class="admin-label">現在の蓄積データ（モード別）</div>
+              <div id="admin-stats-info" class="admin-stats-info">--</div>
+            </div>
+            <div class="admin-actions">
+              <a class="admin-btn admin-btn-primary" href="/admin.html" target="_blank" style="text-align:center;text-decoration:none;">展示管理アプリを開く</a>
+              <button id="admin-reset-seed" class="admin-btn admin-btn-primary" type="button">各モード60人分のダミー再生成</button>
+              <button id="admin-reset-empty" class="admin-btn admin-btn-danger" type="button">全データを0件にリセット（本番用）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/sound.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
