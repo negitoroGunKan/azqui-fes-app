@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 展示用クイズアプリ（複数iPadからリアルタイム読み書き）
+    match /config/{docId} {
+      allow read, write: if true;
+    }
+    match /answers/{docId} {
+      allow read, write: if true;
+    }
+    match /sessions/{docId} {
+      allow read, write: if true;
+    }
+  }
+}

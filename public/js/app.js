@@ -115,6 +115,7 @@
     inputStep: 0,
     answerChars: [],
     sessionResults: [],
+    sessionKey: '',
     gameStartTime: 0,
     isSecretActive: false,
     skipCallback: null,
@@ -246,9 +247,7 @@
   }
 
   async function fetchConfig() {
-    const res = await fetch('/api/config', { cache: 'no-store' });
-    if (!res.ok) throw new Error('設定の取得に失敗しました');
-    const data = await res.json();
+    const data = await window.quizApi.getConfig();
     state.config = data;
     state.modes = data.modes || [];
     els.titleMain.textContent = data.eventTitle;
@@ -275,6 +274,7 @@
     state.questions = (mode.questions || []).slice(0, 3);
     state.currentQuestionIdx = 0;
     state.sessionResults = [];
+    state.sessionKey = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     state.gameStartTime = performance.now();
 
     setSecretMode(false);
@@ -559,17 +559,14 @@
     els.phaseInput.classList.add('hidden');
     els.countdownArea.classList.remove('active');
 
-    const answerPromise = fetch('/api/answer', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const answerPromise = window.quizApi
+      .submitAnswer({
         modeId: state.activeMode.id,
         questionId: q.id,
         status,
-        buzzCharIndex
+        buzzCharIndex,
+        sessionKey: state.sessionKey
       })
-    })
-      .then(r => r.json())
       .catch(err => {
         console.error('Answer submit failed:', err);
         return null;
@@ -853,19 +850,15 @@
 
     let summary = null;
     try {
-      const res = await fetch('/api/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          modeId: state.activeMode.id,
-          details: state.sessionResults.map(r => ({
-            questionId: r.questionId,
-            status: r.status,
-            buzzCharIndex: r.buzzCharIndex
-          }))
-        })
+      summary = await window.quizApi.submitSession({
+        modeId: state.activeMode.id,
+        sessionKey: state.sessionKey,
+        details: state.sessionResults.map(r => ({
+          questionId: r.questionId,
+          status: r.status,
+          buzzCharIndex: r.buzzCharIndex
+        }))
       });
-      summary = await res.json();
     } catch (err) {
       console.error('Session submit failed:', err);
     }
@@ -972,8 +965,7 @@
   async function openAdminModal() {
     els.adminModal.classList.remove('hidden');
     try {
-      const res = await fetch('/api/admin/status', { cache: 'no-store' });
-      const data = await res.json();
+      const data = await window.quizApi.getAdminStatus();
       els.adminUrls.innerHTML =
         data.lanUrls && data.lanUrls.length > 0
           ? data.lanUrls.map(u => `<div>${escapeHtml(u)}</div>`).join('')
@@ -988,11 +980,7 @@
   async function resetStats(mode) {
     const label = mode === 'empty' ? '全モードのデータを0件にリセット' : '各モード60人分のダミーを再生成';
     if (!window.confirm(`${label}しますか？`)) return;
-    await fetch('/api/admin/reset', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, count: 60 })
-    });
+    await window.quizApi.resetStats({ mode, count: 60 });
     await openAdminModal();
     await fetchConfig();
   }
